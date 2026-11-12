@@ -1,0 +1,1036 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "ReedVariant",
+  "category": "variantcalling",
+  "source": {
+    "files": [
+      "build.sh",
+      "run.sh",
+      "vc.cpp"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-12"
+  },
+  "inputs": [
+    {
+      "id": "reads",
+      "label": "Aligned reads",
+      "format": "BAM",
+      "read": true
+    },
+    {
+      "id": "reference",
+      "label": "Reference",
+      "format": "FASTA",
+      "read": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "load",
+      "title": "Load reference and decode BAM",
+      "detail": "Load first FASTA record; decode BAM blocks in parallel; read PL, defaulting to Illumina.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [
+        "reference",
+        "reads"
+      ],
+      "evidence": [
+        {
+          "file": "run.sh",
+          "lines": [
+            8,
+            8
+          ],
+          "snippet": "exec \"$DIR/vc\" \"$1\" \"$2\" \"$3\" \"$4\""
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            878,
+            878
+          ],
+          "snippet": "  std::string ref = readFasta(fastaPath);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            879,
+            879
+          ],
+          "snippet": "  BgzfStream st(bamPath, threads);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            881,
+            881
+          ],
+          "snippet": "  int chr20 = readHeader(st, hdr);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            720,
+            720
+          ],
+          "snippet": "      if (!first) break;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            728,
+            728
+          ],
+          "snippet": "      seq.push_back((char)std::toupper((unsigned char)c));"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            320,
+            320
+          ],
+          "snippet": "    int nt = std::min<int>(threads_, (int)blocks.size());"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            327,
+            327
+          ],
+          "snippet": "          if (!inflateRaw(cbuf.data() + blocks[i].dataOff, blocks[i].dataLen, out + uoff[i],"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            738,
+            738
+          ],
+          "snippet": "  Platform platform = ILLUMINA;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            760,
+            760
+          ],
+          "snippet": "  while (lp < text.size() && !foundPl) {"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            774,
+            774
+          ],
+          "snippet": "        if (v == \"PACBIO\") h.platform = PACBIO;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            775,
+            775
+          ],
+          "snippet": "        else if (v == \"ONT\") h.platform = ONT;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            776,
+            776
+          ],
+          "snippet": "        else h.platform = ILLUMINA;"
+        }
+      ]
+    },
+    {
+      "id": "select_reads",
+      "title": "Select usable alignments",
+      "detail": "Keep chr20 reads with MAPQ ≥5; reject unmapped, secondary, QC-failed and duplicate flags.",
+      "methods": [
+        "read_and_base_quality/read_selection/alignment_quality_filters"
+      ],
+      "condition": null,
+      "drops": "low-MAPQ or excluded alignments",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "vc.cpp",
+          "lines": [
+            375,
+            375
+          ],
+          "snippet": "  int minMapq = 5;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            814,
+            814
+          ],
+          "snippet": "    if (!stop && refId == chr20) {"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            817,
+            817
+          ],
+          "snippet": "      take = !(flag & (0x4 | 0x100 | 0x200 | 0x400)) && mapq >= p.minMapq;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            842,
+            842
+          ],
+          "snippet": "        if (qlen != lSeq || span <= 0) {"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            855,
+            855
+          ],
+          "snippet": "        for (int32_t i = 0; i < lSeq; i++) r.qual[i] = missing ? (char)30 : (char)ql[i];"
+        }
+      ]
+    },
+    {
+      "id": "normalise",
+      "title": "Left-align CIGAR indels",
+      "detail": "Rotate insertions and shift deletions left through repeats; retain a preceding reference anchor.",
+      "methods": [
+        "representation_and_merging/allele_normalisation/indel_left_alignment"
+      ],
+      "condition": "If indels",
+      "drops": "events with N or invalid anchors",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "vc.cpp",
+          "lines": [
+            476,
+            479
+          ],
+          "snippet": "void addRead(Read&& r) {"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            437,
+            437
+          ],
+          "snippet": "        if (a >= r.start && !hasN) {"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            438,
+            438
+          ],
+          "snippet": "          while (!s.empty() && a >= 1 && s.back() == ref_[a]) {"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            439,
+            439
+          ],
+          "snippet": "            s = s.back() + s.substr(0, s.size() - 1);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            455,
+            455
+          ],
+          "snippet": "        while (a >= 1 && ref_[a - 1] == ref_[a + L - 1]) a--;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            456,
+            456
+          ],
+          "snippet": "        if (a >= 1 && a - 1 >= r.start && !hasN) {"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            458,
+            458
+          ],
+          "snippet": "          e.anchor = a - 1;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            462,
+            462
+          ],
+          "snippet": "          r.events.push_back(e);"
+        }
+      ]
+    },
+    {
+      "id": "pileup",
+      "title": "Build weighted pileups",
+      "detail": "Per 50,000 bp window, sum base counts, base errors and indel events with weight min(1, MAPQ/20).",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "vc.cpp",
+          "lines": [
+            386,
+            386
+          ],
+          "snippet": "  int window = 50000;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            486,
+            486
+          ],
+          "snippet": "      if (active_[i].end > ws) {"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            492,
+            492
+          ],
+          "snippet": "    window(ws, std::min<i64>(we, (i64)ref_.size()));"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            556,
+            556
+          ],
+          "snippet": "      const float w = std::min(1.0f, (float)r.mapq / (float)p_.mapqFull);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            572,
+            572
+          ],
+          "snippet": "            mdepth_[k] += w;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            575,
+            575
+          ],
+          "snippet": "              cnt_[k][bi] += w;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            576,
+            576
+          ],
+          "snippet": "              errs_[k][bi] += w * (float)errTab_[(uint8_t)r.qual[q]];"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            592,
+            592
+          ],
+          "snippet": "        auto key = std::make_pair(e.anchor, e.key);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            592,
+            599
+          ],
+          "snippet": "auto key = std::make_pair(e.anchor, e.key);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            930,
+            930
+          ],
+          "snippet": "    while (ws + p.window <= next.start) {"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            931,
+            931
+          ],
+          "snippet": "      caller.flush(ws, ws + p.window);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            939,
+            939
+          ],
+          "snippet": "    caller.flush(ws, ws + p.window);"
+        }
+      ]
+    },
+    {
+      "id": "reference_support",
+      "title": "Count indel reference support",
+      "detail": "Prefix-sum weighted CIGAR blocks spanning the anchor plus 40 aligned bases on each side.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "vc.cpp",
+          "lines": [
+            386,
+            387
+          ],
+          "snippet": "int window = 50000;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            562,
+            562
+          ],
+          "snippet": "        if (op == 0 || op == 7 || op == 8) {"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            564,
+            564
+          ],
+          "snippet": "          i64 lo = std::max(rp + p_.ambK, ws), hi = std::min(rp + L - p_.ambK - 1, we - 1);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            566,
+            566
+          ],
+          "snippet": "            fullDiff_[(size_t)(lo - ws)] += w;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            567,
+            567
+          ],
+          "snippet": "            fullDiff_[(size_t)(hi - ws) + 1] -= w;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            613,
+            613
+          ],
+          "snippet": "      run += fullDiff_[k];"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            614,
+            614
+          ],
+          "snippet": "      fullCov_[k] = run;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            655,
+            655
+          ],
+          "snippet": "      double nR = fullCov_[k];"
+        }
+      ]
+    },
+    {
+      "id": "candidates",
+      "title": "Select candidate alleles",
+      "detail": "Use top SNV allele and indels; weighted depth ≥4, alt ≥2, alt/(ref+alt) ≥10 %; ONT ≥3, ≥15 %.",
+      "methods": [
+        "candidate_discovery/pileup_thresholds/allele_count_and_fraction_threshold"
+      ],
+      "condition": null,
+      "drops": "alleles below support thresholds",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "vc.cpp",
+          "lines": [
+            377,
+            377
+          ],
+          "snippet": "  int minAlt = 2;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            378,
+            378
+          ],
+          "snippet": "  double minAF = 0.1;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            379,
+            379
+          ],
+          "snippet": "  int minDepth = 4;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            622,
+            622
+          ],
+          "snippet": "      if (ri < 0 || mdepth_[k] < p_.minDepth) continue;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            626,
+            626
+          ],
+          "snippet": "        if (b != ri && cnt_[k][b] > bn) {"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            630,
+            630
+          ],
+          "snippet": "      if (bi < 0 || bn < p_.minAlt) continue;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            632,
+            632
+          ],
+          "snippet": "      if (nA / (nR + nA) < p_.minAF) continue;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            653,
+            653
+          ],
+          "snippet": "      if (agg.n < p_.minAlt) continue;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            656,
+            656
+          ],
+          "snippet": "      if (mdepth_[k] < p_.minDepth) continue;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            657,
+            657
+          ],
+          "snippet": "      if (nA / (nA + nR) < p_.minAF) continue;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            894,
+            899
+          ],
+          "snippet": "} else if (p.platform == ONT) {"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            896,
+            896
+          ],
+          "snippet": "    p.minAF = 0.15;"
+        }
+      ]
+    },
+    {
+      "id": "snv_likelihood",
+      "title": "Score SNV genotype likelihoods",
+      "detail": "Score allele counts with weighted mean base errors; Phred error floor 0.001 (ONT 0.02), cap 0.5.",
+      "methods": [
+        "read_likelihood/quality_score_model/base_quality_error_model"
+      ],
+      "condition": "If SNV candidates",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "vc.cpp",
+          "lines": [
+            380,
+            380
+          ],
+          "snippet": "  double errFloor = 0.001;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            416,
+            416
+          ],
+          "snippet": "      double e = std::pow(10.0, -q / 10.0) * p_.errScale;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            417,
+            417
+          ],
+          "snippet": "      errTab_[q] = std::max(p_.errFloor, std::min(0.5, e));"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            421,
+            421
+          ],
+          "snippet": "      for (int q = 0; q < 256; q++) errTab_[q] = std::max(errTab_[q], 0.02);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            633,
+            633
+          ],
+          "snippet": "      double eR = nR > 0 ? errs_[k][ri] / nR : 0.01;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            634,
+            634
+          ],
+          "snippet": "      double eA = nA > 0 ? errs_[k][bi] / nA : 0.01;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            638,
+            638
+          ],
+          "snippet": "      ll[0] = nR * std::log(1 - eR) + nA * std::log(eA / 3);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            639,
+            639
+          ],
+          "snippet": "      ll[1] = nR * std::log(0.5 * (1 - eR) + eR / 6) + nA * std::log(0.5 * (1 - eA) + eA / 6);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            640,
+            640
+          ],
+          "snippet": "      ll[2] = nR * std::log(eR / 3) + nA * std::log(1 - eA);"
+        }
+      ]
+    },
+    {
+      "id": "indel_likelihood",
+      "title": "Score indel likelihoods",
+      "detail": "Score event versus spanning-read counts; error 0.005 for Illumina, 0.001 for PacBio, 0.03 for ONT.",
+      "methods": [],
+      "condition": "If indel candidates",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "vc.cpp",
+          "lines": [
+            382,
+            382
+          ],
+          "snippet": "  double indelErr = 0.005;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            654,
+            654
+          ],
+          "snippet": "      double nA = agg.n;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            655,
+            655
+          ],
+          "snippet": "      double nR = fullCov_[k];"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            659,
+            659
+          ],
+          "snippet": "      ll[0] = nA * std::log(eI) + nR * std::log(1 - eI);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            660,
+            660
+          ],
+          "snippet": "      ll[1] = (nA + nR) * std::log(0.5);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            661,
+            661
+          ],
+          "snippet": "      ll[2] = nA * std::log(1 - eI) + nR * std::log(eI);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            893,
+            893
+          ],
+          "snippet": "    p.indelErr = 0.001;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            898,
+            898
+          ],
+          "snippet": "    p.indelErr = 0.03;"
+        }
+      ]
+    },
+    {
+      "id": "genotypes",
+      "title": "Infer diploid genotypes",
+      "detail": "Apply 0/1, 1/1 priors: SNVs 1e-3, 5e-4; indels 1e-4, 5e-5. Pick the larger alternate posterior.",
+      "methods": [
+        "genotype_model/bayesian_genotyping/site_genotype_posterior"
+      ],
+      "condition": "If candidates",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "vc.cpp",
+          "lines": [
+            383,
+            383
+          ],
+          "snippet": "  double pSnvHet = 1e-3, pSnvHom = 5e-4;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            384,
+            384
+          ],
+          "snippet": "  double pIndHet = 1e-4, pIndHom = 5e-5;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            531,
+            531
+          ],
+          "snippet": "    lp[0] = ll[0] + std::log(1.0 - pHet - pHom);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            532,
+            532
+          ],
+          "snippet": "    lp[1] = ll[1] + std::log(pHet);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            533,
+            533
+          ],
+          "snippet": "    lp[2] = ll[2] + std::log(pHom);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            540,
+            540
+          ],
+          "snippet": "    gt = lp[1] >= lp[2] ? 1 : 2;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            645,
+            645
+          ],
+          "snippet": "      genotype(ll, p_.pSnvHet, p_.pSnvHom, c.gt, c.qual);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            672,
+            672
+          ],
+          "snippet": "      genotype(ll, p_.pIndHet, p_.pIndHom, c.gt, c.qual);"
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "title": "Filter by posterior quality",
+      "detail": "Log-sum-exp gives P(0/0); QUAL = -10 log10 P(0/0). Keep QUAL ≥10.",
+      "methods": [
+        "variant_filtering/confidence_threshold/posterior_quality_threshold"
+      ],
+      "condition": "If candidates",
+      "drops": "candidates with QUAL <10",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "vc.cpp",
+          "lines": [
+            385,
+            385
+          ],
+          "snippet": "  double minQual = 10;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            534,
+            534
+          ],
+          "snippet": "    double m = std::max(lp[0], std::max(lp[1], lp[2]));"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            536,
+            536
+          ],
+          "snippet": "    for (int g = 0; g < 3; g++) s += std::exp(lp[g] - m);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            537,
+            537
+          ],
+          "snippet": "    double lse = m + std::log(s);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            538,
+            538
+          ],
+          "snippet": "    double lp00 = lp[0] - lse;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            539,
+            539
+          ],
+          "snippet": "    qual = -10.0 * lp00 / std::log(10.0);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            646,
+            646
+          ],
+          "snippet": "      if (c.qual >= p_.minQual) cands.push_back(c);"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            673,
+            673
+          ],
+          "snippet": "      if (c.qual >= p_.minQual) cands.push_back(c);"
+        }
+      ]
+    },
+    {
+      "id": "resolve_output",
+      "title": "Resolve overlaps and emit VCF",
+      "detail": "Sort by position; greedily keep the higher QUAL in overlaps. Emit chr20 PASS calls with unphased GT.",
+      "methods": [],
+      "condition": null,
+      "drops": "losing overlapping calls",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "vc.cpp",
+          "lines": [
+            676,
+            676
+          ],
+          "snippet": "    std::sort(cands.begin(), cands.end(), [](const Cand& x, const Cand& y) {"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            678,
+            678
+          ],
+          "snippet": "      return x.qual > y.qual;"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            684,
+            684
+          ],
+          "snippet": "        i64 lastEnd = last.pos + (i64)last.ref.size();"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            685,
+            685
+          ],
+          "snippet": "        if (c.pos < lastEnd) {"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            686,
+            686
+          ],
+          "snippet": "          if (c.qual > last.qual) last = Call{c.pos, c.ref, c.alt, c.gt, c.qual};"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            690,
+            690
+          ],
+          "snippet": "      calls_.push_back(Call{c.pos, c.ref, c.alt, c.gt, c.qual});"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            497,
+            497
+          ],
+          "snippet": "    out << \"##fileformat=VCFv4.2\\n\";"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            502,
+            502
+          ],
+          "snippet": "    out << \"#CHROM\\tPOS\\tID\\tREF\\tALT\\tQUAL\\tFILTER\\tINFO\\tFORMAT\\tSAMPLE\\n\";"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            505,
+            505
+          ],
+          "snippet": "      std::snprintf(qbuf, sizeof(qbuf), \"%.1f\", std::min(c.qual, 9999.0));"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            506,
+            506
+          ],
+          "snippet": "      out << \"chr20\\t\" << (c.pos + 1) << \"\\t.\\t\" << c.ref << \"\\t\" << c.alt << \"\\t\" << qbuf"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            507,
+            507
+          ],
+          "snippet": "          << \"\\tPASS\\t.\\tGT\\t\" << (c.gt == 1 ? \"0/1\" : \"1/1\") << \"\\n\";"
+        },
+        {
+          "file": "vc.cpp",
+          "lines": [
+            942,
+            942
+          ],
+          "snippet": "  caller.writeVcf(outPath);"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "load"
+    ],
+    [
+      "select_reads"
+    ],
+    [
+      "normalise"
+    ],
+    [
+      "pileup"
+    ],
+    [
+      "reference_support"
+    ],
+    [
+      "candidates"
+    ],
+    [
+      "snv_likelihood"
+    ],
+    [
+      "indel_likelihood"
+    ],
+    [
+      "genotypes"
+    ],
+    [
+      "quality"
+    ],
+    [
+      "resolve_output"
+    ]
+  ],
+  "loops": [],
+  "bypass": [],
+  "outputs": [
+    {
+      "id": "variants",
+      "label": "Variant calls",
+      "format": "VCF 4.2, one sample"
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1449" viewBox="0 0 480 1449" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How ReedVariant works</title>
+<desc id="figure-description">ReedVariant, variantcalling: 11 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="1448" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">ReedVariant</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">variantcalling · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<path d="M240,204 V228" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,335 V359" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,466 V490" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,558 V582" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,650 V674" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,781 V805" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,894 V918" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1007 V1031" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1120 V1144" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1251 V1275" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1361 V1385" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M125,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="reads"/>
+<path d="M355,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="reference"/>
+<g data-stage="load">
+<rect x="16" y="136" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="157.04" font-size="14" fill="#202c3a" font-weight="600">Load reference and decode BAM</text>
+<text x="28" y="177.32" font-size="12" fill="#56657a">Load first FASTA record; decode BAM blocks in parallel; read PL,</text>
+<text x="28" y="192.32" font-size="12" fill="#56657a">defaulting to Illumina.</text>
+</g>
+<g data-stage="select_reads">
+<rect x="16" y="228" width="448" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="247.96" font-size="11" fill="#56657a" font-weight="600">Read and base quality</text>
+<text x="28" y="270.04" font-size="14" fill="#202c3a" font-weight="600">Select usable alignments</text>
+<text x="28" y="290.32" font-size="12" fill="#56657a">Keep chr20 reads with MAPQ ≥5; reject unmapped, secondary,</text>
+<text x="28" y="305.32" font-size="12" fill="#56657a">QC-failed and duplicate flags.</text>
+<text x="28" y="319.96" font-size="11" fill="#56657a">Drops: low-MAPQ or excluded alignments</text>
+</g>
+<g data-stage="normalise">
+<rect x="16" y="359" width="448" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="378.96" font-size="11" fill="#56657a" font-weight="600">Representation and merging · If indels</text>
+<text x="28" y="401.04" font-size="14" fill="#202c3a" font-weight="600">Left-align CIGAR indels</text>
+<text x="28" y="421.32" font-size="12" fill="#56657a">Rotate insertions and shift deletions left through repeats; retain a</text>
+<text x="28" y="436.32" font-size="12" fill="#56657a">preceding reference anchor.</text>
+<text x="28" y="450.96" font-size="11" fill="#56657a">Drops: events with N or invalid anchors</text>
+</g>
+<g data-stage="pileup">
+<rect x="16" y="490" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="511.04" font-size="14" fill="#202c3a" font-weight="600">Build weighted pileups</text>
+<text x="28" y="531.32" font-size="12" fill="#56657a">Per 50,000 bp window, sum base counts, base errors and indel events</text>
+<text x="28" y="546.32" font-size="12" fill="#56657a">with weight min(1, MAPQ/20).</text>
+</g>
+<g data-stage="reference_support">
+<rect x="16" y="582" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="603.04" font-size="14" fill="#202c3a" font-weight="600">Count indel reference support</text>
+<text x="28" y="623.32" font-size="12" fill="#56657a">Prefix-sum weighted CIGAR blocks spanning the anchor plus 40</text>
+<text x="28" y="638.32" font-size="12" fill="#56657a">aligned bases on each side.</text>
+</g>
+<g data-stage="candidates">
+<rect x="16" y="674" width="448" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="693.96" font-size="11" fill="#56657a" font-weight="600">Candidate discovery</text>
+<text x="28" y="716.04" font-size="14" fill="#202c3a" font-weight="600">Select candidate alleles</text>
+<text x="28" y="736.32" font-size="12" fill="#56657a">Use top SNV allele and indels; weighted depth ≥4, alt ≥2, alt/(ref+alt)</text>
+<text x="28" y="751.32" font-size="12" fill="#56657a">≥10 %; ONT ≥3, ≥15 %.</text>
+<text x="28" y="765.96" font-size="11" fill="#56657a">Drops: alleles below support thresholds</text>
+</g>
+<g data-stage="snv_likelihood">
+<rect x="16" y="805" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="824.96" font-size="11" fill="#56657a" font-weight="600">Read likelihood · If SNV candidates</text>
+<text x="28" y="847.04" font-size="14" fill="#202c3a" font-weight="600">Score SNV genotype likelihoods</text>
+<text x="28" y="867.32" font-size="12" fill="#56657a">Score allele counts with weighted mean base errors; Phred error floor</text>
+<text x="28" y="882.32" font-size="12" fill="#56657a">0.001 (ONT 0.02), cap 0.5.</text>
+</g>
+<g data-stage="indel_likelihood">
+<rect x="16" y="918" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="937.96" font-size="11" fill="#56657a" font-weight="600">If indel candidates</text>
+<text x="28" y="960.04" font-size="14" fill="#202c3a" font-weight="600">Score indel likelihoods</text>
+<text x="28" y="980.32" font-size="12" fill="#56657a">Score event versus spanning-read counts; error 0.005 for Illumina,</text>
+<text x="28" y="995.32" font-size="12" fill="#56657a">0.001 for PacBio, 0.03 for ONT.</text>
+</g>
+<g data-stage="genotypes">
+<rect x="16" y="1031" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1050.96" font-size="11" fill="#56657a" font-weight="600">Genotype model · If candidates</text>
+<text x="28" y="1073.04" font-size="14" fill="#202c3a" font-weight="600">Infer diploid genotypes</text>
+<text x="28" y="1093.32" font-size="12" fill="#56657a">Apply 0/1, 1/1 priors: SNVs 1e-3, 5e-4; indels 1e-4, 5e-5. Pick the</text>
+<text x="28" y="1108.32" font-size="12" fill="#56657a">larger alternate posterior.</text>
+</g>
+<g data-stage="quality">
+<rect x="16" y="1144" width="448" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1163.96" font-size="11" fill="#56657a" font-weight="600">Variant filtering · If candidates</text>
+<text x="28" y="1186.04" font-size="14" fill="#202c3a" font-weight="600">Filter by posterior quality</text>
+<text x="28" y="1206.32" font-size="12" fill="#56657a">Log-sum-exp gives P(0/0); QUAL = -10 log10 P(0/0). Keep QUAL</text>
+<text x="28" y="1221.32" font-size="12" fill="#56657a">≥10.</text>
+<text x="28" y="1235.96" font-size="11" fill="#56657a">Drops: candidates with QUAL &lt;10</text>
+</g>
+<g data-stage="resolve_output">
+<rect x="16" y="1275" width="448" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1296.04" font-size="14" fill="#202c3a" font-weight="600">Resolve overlaps and emit VCF</text>
+<text x="28" y="1316.32" font-size="12" fill="#56657a">Sort by position; greedily keep the higher QUAL in overlaps. Emit</text>
+<text x="28" y="1331.32" font-size="12" fill="#56657a">chr20 PASS calls with unphased GT.</text>
+<text x="28" y="1345.96" font-size="11" fill="#56657a">Drops: losing overlapping calls</text>
+</g>
+<g data-input="reads">
+<rect x="16" y="64" width="218" height="48" fill="#edf2f3" rx="6"/>
+<text x="125" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Aligned reads</text>
+<text x="125" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">BAM</text>
+</g>
+<g data-input="reference">
+<rect x="246" y="64" width="218" height="48" fill="#edf2f3" rx="6"/>
+<text x="355" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Reference</text>
+<text x="355" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA</text>
+</g>
+<g>
+<rect x="16" y="1385" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="1405.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Variant calls</text>
+<text x="240" y="1422.96" font-size="11" fill="#56657a" text-anchor="middle">VCF 4.2, one sample</text>
+</g>
+</svg>

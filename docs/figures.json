@@ -1,0 +1,25 @@
+{
+  "flow_has_accent_key": false,
+  "flow_stage_count": 11,
+  "flow_stage_titles": [
+    "Load reference and decode BAM",
+    "Select usable alignments",
+    "Left-align CIGAR indels",
+    "Build weighted pileups",
+    "Count indel reference support",
+    "Select candidate alleles",
+    "Score SNV genotype likelihoods",
+    "Score indel likelihoods",
+    "Infer diploid genotypes",
+    "Filter by posterior quality",
+    "Resolve overlaps and emit VCF"
+  ],
+  "tool": "ReedVariant",
+  "category": "variantcalling",
+  "ontology_task": "variantcalling",
+  "feed_date": "2026-11-11",
+  "ontology_row_count": 26,
+  "tool_method_count": 6,
+  "ontology_outside_count": 0,
+  "ontology_alt": "ReedVariant ranks 13 of 16 in variantcalling (Combined 78.7, SOTA baseline 81.4). It uses 6 ontology methods; 0 are outside the reference library."
+}
