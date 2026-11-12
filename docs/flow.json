@@ -31,7 +31,7 @@
     {
       "id": "load",
       "title": "Load reference and decode BAM",
-      "detail": "Load first FASTA record; decode BAM blocks in parallel; read PL, defaulting to Illumina.",
+      "detail": "Load first FASTA record; decode BAM blocks in parallel; read platform (PL), defaulting to Illumina.",
       "methods": [],
       "condition": null,
       "drops": null,

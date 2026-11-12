@@ -21,8 +21,8 @@
 <g data-stage="load">
 <rect x="16" y="136" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
 <text x="28" y="157.04" font-size="14" fill="#202c3a" font-weight="600">Load reference and decode BAM</text>
-<text x="28" y="177.32" font-size="12" fill="#56657a">Load first FASTA record; decode BAM blocks in parallel; read PL,</text>
-<text x="28" y="192.32" font-size="12" fill="#56657a">defaulting to Illumina.</text>
+<text x="28" y="177.32" font-size="12" fill="#56657a">Load first FASTA record; decode BAM blocks in parallel; read</text>
+<text x="28" y="192.32" font-size="12" fill="#56657a">platform (PL), defaulting to Illumina.</text>
 </g>
 <g data-stage="select_reads">
 <rect x="16" y="228" width="448" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>

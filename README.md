@@ -22,13 +22,12 @@ Rank 13 of 16 in the variantcalling Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How ReedVariant works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot.*
 
-The C++ caller decodes BGZF blocks in parallel and processes filtered BAM alignments in 50 kb windows.
-It accumulates weighted base counts and base-quality error estimates, then left-normalizes CIGAR insertions and deletions against the reference.
-Indel reference support comes from aligned blocks spanning 40 bases on each side of the anchor.
-Candidates must pass depth, alternate-count and allele-fraction thresholds.
-Separate SNV and indel likelihoods score three diploid genotypes with priors; the reference-genotype posterior determines QUAL.
-The caller greedily resolves overlapping candidates by QUAL and writes PASS VCF records with GT.
-It uses the first FASTA record as the reference and discovers indels only from CIGAR gaps.
+- Accumulate weighted base counts and error estimates from base qualities in filtered alignments in 50 kb windows
+- Left-normalize indels discovered only from CIGAR gaps against the first FASTA record
+- Count reference support for indels from aligned blocks spanning 40 bases on each side of the anchor
+- Score three diploid genotypes with separate SNV and indel likelihoods and priors
+- Resolve overlapping candidates greedily by QUAL from the posterior for the reference genotype
+- Write PASS VCF records with GT
 
 ## Design compared with established tools
 
